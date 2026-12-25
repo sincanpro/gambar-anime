@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Gambar Anime HD - Galeri Anime Lengkap</title>
+<meta name="description" content="Temukan koleksi gambar anime laki-laki, perempuan, fantasi, karakter, dan pemandangan dalam galeri anime HD.">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#10101b;color:white}
+header{padding:25px 7%;background:#191929;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+.logo{font-size:25px;font-weight:bold;color:#b99aff}
+nav a{color:white;text-decoration:none;margin-left:18px}
+.hero{text-align:center;padding:65px 20px;background:linear-gradient(135deg,#30204c,#17172b)}
+.hero h1{font-size:38px;margin-bottom:15px}
+.hero p{color:#ddd;margin-bottom:25px}
+.search{width:90%;max-width:500px;padding:15px;border:0;border-radius:30px;font-size:16px}
+.container{max-width:1200px;margin:auto;padding:35px 20px}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 30px}
+.categories button{background:#292940;color:white;border:0;padding:11px 19px;border-radius:20px;cursor:pointer}
+.categories button.active,.categories button:hover{background:#8054c9}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:20px}
+.card{background:#1c1c2e;border-radius:12px;overflow:hidden;cursor:pointer;transition:.2s}
+.card:hover{transform:translateY(-5px)}
+.card img{width:100%;height:270px;object-fit:cover;display:block}
+.card h3{padding:13px;font-size:16px}
+.card p{padding:0 13px 14px;color:#aaa;font-size:13px}
+footer{text-align:center;padding:30px;color:#999;background:#191929;margin-top:40px}
+.modal{display:none;position:fixed;inset:0;background:#000e;z-index:10;align-items:center;justify-content:center;padding:20px}
+.modal-content{background:#202035;padding:20px;border-radius:15px;max-width:650px;width:100%;max-height:90vh;overflow:auto;text-align:center}
+.modal img{max-width:100%;max-height:65vh;object-fit:contain;border-radius:10px}
+.close{float:right;font-size:28px;cursor:pointer}
+.modal h2{margin:15px}
+.modal p{color:#ccc}
+@media(max-width:600px){.hero h1{font-size:28px}header{justify-content:center}.card img{height:230px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">GAMBAR ANIME</div>
+<nav>
+<a href="#">Beranda</a>
+<a href="#galeri">Galeri</a>
+</nav>
+</header>
+
+<section class="hero">
+<h1>Galeri Gambar Anime</h1>
+<p>Kumpulan ilustrasi anime favorit dalam satu tempat.</p>
+<input class="search" id="search" placeholder="Cari gambar anime..." oninput="filterGallery()">
+</section>
+
+<main class="container" id="galeri">
+<h2>Koleksi Anime</h2>
+
+<div class="categories">
+<button class="active" onclick="setCategory('Semua',this)">Semua</button>
+<button onclick="setCategory('Laki-laki',this)">Laki-laki</button>
+<button onclick="setCategory('Perempuan',this)">Perempuan</button>
+<button onclick="setCategory('Fantasi',this)">Fantasi</button>
+<button onclick="setCategory('Pemandangan',this)">Pemandangan</button>
+<button onclick="setCategory('Chibi',this)">Chibi</button>
+</div>
+
+<div class="gallery" id="gallery"></div>
+</main>
+
+<div class="modal" id="modal" onclick="closeModal(event)">
+<div class="modal-content">
+<span class="close" onclick="closeModal()">×</span>
+<img id="detailImage" src="" alt="">
+<h2 id="detailTitle"></h2>
+<p id="detailCategory"></p>
+<p id="detailDescription"></p>
+</div>
+</div>
+
+<footer>
+<p>© 2026 GAMBAR ANIME | Galeri Ilustrasi Anime</p>
+</footer>
+
+<script>
+const images = [
+{title:"Anime Laki-laki",category:"Laki-laki",description:"Ilustrasi karakter anime laki-laki.",image:"https://placehold.co/600x800/29213f/ffffff?text=Anime+Boy"},
+{title:"Anime Perempuan",category:"Perempuan",description:"Ilustrasi karakter anime perempuan.",image:"https://placehold.co/600x800/432747/ffffff?text=Anime+Girl"},
+{title:"Dunia Fantasi",category:"Fantasi",description:"Ilustrasi dunia fantasi anime.",image:"https://placehold.co/600x800/263b55/ffffff?text=Fantasy"},
+{title:"Pemandangan Anime",category:"Pemandangan",description:"Ilustrasi pemandangan bergaya anime.",image:"https://placehold.co/600x800/31535b/ffffff?text=Landscape"},
+{title:"Karakter Chibi",category:"Chibi",description:"Ilustrasi karakter anime chibi.",image:"https://placehold.co/600x800/59405d/ffffff?text=Chibi"},
+{title:"Petualangan Anime",category:"Fantasi",description:"Ilustrasi petualangan di dunia anime.",image:"https://placehold.co/600x800/35445a/ffffff?text=Adventure"}
+];
+
+let currentCategory="Semua";
+
+function renderGallery(){
+const gallery=document.getElementById("gallery");
+const search=document.getElementById("search").value.toLowerCase();
+gallery.innerHTML="";
+const filtered=images.filter(item=>
+(currentCategory==="Semua"||item.category===currentCategory)&&
+item.title.toLowerCase().includes(search)
+);
+filtered.forEach(item=>{
+const card=document.createElement("div");
+card.className="card";
+card.innerHTML=`<img src="${item.image}" alt="${item.title}"><h3>${item.title}</h3><p>${item.category}</p>`;
+card.onclick=()=>showDetail(item);
+gallery.appendChild(card);
+});
+if(filtered.length===0)gallery.innerHTML="<p>Gambar tidak ditemukan.</p>";
+}
+
+function setCategory(category,button){
+currentCategory=category;
+document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+renderGallery();
+}
+
+function filterGallery(){renderGallery()}
+
+function showDetail(item){
+document.getElementById("detailImage").src=item.image;
+document.getElementById("detailTitle").textContent=item.title;
+document.getElementById("detailCategory").textContent="Kategori: "+item.category;
+document.getElementById("detailDescription").textContent=item.description;
+document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(event){
+if(!event||event.target.id==="modal"||event.target.className==="close"){
+document.getElementById("modal").style.display="none";
+}
+}
+
+renderGallery();
+</script>
+</body>
+</html>
